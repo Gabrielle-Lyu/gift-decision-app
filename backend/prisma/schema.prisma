@@ -1,0 +1,115 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  
+  groupMembers  GroupMember[]
+  votes         Vote[]
+  splitPayments SplitPayment[]
+  gifts         Gift[] @relation("CreatedGifts")
+}
+
+model FriendGroup {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  inviteCode  String   @unique @default(uuid())
+  createdAt   DateTime @default(now())
+  
+  members     GroupMember[]
+  birthdays   Birthday[]
+}
+
+model GroupMember {
+  id        String   @id @default(uuid())
+  role      String   @default("member") // "admin" or "member"
+  joinedAt  DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     FriendGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, groupId])
+}
+
+model Birthday {
+  id          String   @id @default(uuid())
+  friendName  String
+  date        DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+  
+  groupId     String
+  group       FriendGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  gifts       Gift[]
+}
+
+model Gift {
+  id             String   @id @default(uuid())
+  title          String
+  description    String?
+  price          Float?
+  source         String   // "ai" or "custom"
+  aiReasoning    String?  // Why AI suggested it
+  createdById    String?
+  createdBy      User?    @relation("CreatedGifts", fields: [createdById], references: [id])
+  votingDeadline DateTime?
+  votingClosed   Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  
+  birthdayId     String
+  birthday       Birthday @relation(fields: [birthdayId], references: [id], onDelete: Cascade)
+  votes          Vote[]
+  split          Split?
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  votedAt   DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  giftId    String
+  gift      Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, giftId])
+}
+
+model Split {
+  id            String   @id @default(uuid())
+  totalAmount   Float
+  createdAt     DateTime @default(now())
+  
+  giftId        String   @unique
+  gift          Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  payments      SplitPayment[]
+}
+
+model SplitPayment {
+  id          String   @id @default(uuid())
+  amount      Float
+  isPaid      Boolean  @default(false)
+  paidAt      DateTime?
+  
+  splitId     String
+  split       Split    @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([splitId, userId])
+}
