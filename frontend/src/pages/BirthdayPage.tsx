@@ -11,6 +11,7 @@ export default function BirthdayPage() {
   const [gifts, setGifts] = useState<Gift[]>([]);
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [membersLoading, setMembersLoading] = useState(false);
   const [membersError, setMembersError] = useState<string | null>(null);
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
@@ -46,31 +47,43 @@ export default function BirthdayPage() {
 
   const loadData = async () => {
     if (!birthdayId) return;
-    try {
-      const [birthdayRes, giftsRes] = await Promise.all([
-        birthdayApi.getById(birthdayId),
-        giftApi.getBirthdayGifts(birthdayId),
-      ]);
+    setLoading(true);
+    setError(null);
 
+    try {
+      const birthdayRes = await birthdayApi.getById(birthdayId);
       const birthdayData = birthdayRes.data.birthday;
       setBirthday(birthdayData);
-      setGifts(giftsRes.data.gifts);
 
-      if (birthdayData.groupId) {
-        setMembersLoading(true);
-        setMembersError(null);
-        try {
-          const groupRes = await groupApi.getById(birthdayData.groupId);
-          setMembers(groupRes.data.group.members);
-        } catch (groupError) {
-          console.error('Failed to load group members:', groupError);
-          setMembersError('Failed to load group members. Split cost feature may not work correctly.');
-        } finally {
-          setMembersLoading(false);
-        }
+      const [giftsRes] = await Promise.all([
+        giftApi.getBirthdayGifts(birthdayId),
+        birthdayData.groupId
+          ? (async () => {
+              setMembersLoading(true);
+              setMembersError(null);
+              try {
+                const groupRes = await groupApi.getById(birthdayData.groupId);
+                setMembers(groupRes.data.group.members);
+              } catch (groupError) {
+                console.error('Failed to load group members:', groupError);
+                setMembersError('Failed to load group members. Split cost feature may not work correctly.');
+              } finally {
+                setMembersLoading(false);
+              }
+            })()
+          : Promise.resolve(),
+      ]);
+
+      setGifts(giftsRes.data.gifts);
+    } catch (err: any) {
+      console.error('Failed to load data:', err);
+      if (err.response?.status === 404) {
+        setError('Birthday not found. It may have been deleted.');
+      } else if (err.response?.status === 403) {
+        setError('You do not have access to this birthday.');
+      } else {
+        setError('Failed to load birthday data. Please try again.');
       }
-    } catch (error) {
-      console.error('Failed to load data:', error);
     } finally {
       setLoading(false);
     }
@@ -150,8 +163,68 @@ export default function BirthdayPage() {
     }
   };
 
+  const formatBirthdayDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  };
+
   if (loading) {
-    return <div className="min-h-screen bg-gray-50 flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white shadow">
+          <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <Link to="/dashboard" className="text-blue-600 hover:text-blue-700 mb-2 inline-block">
+              ← Back
+            </Link>
+            <div className="animate-pulse">
+              <div className="h-8 bg-gray-200 rounded w-64 mb-2"></div>
+              <div className="h-4 bg-gray-200 rounded w-40"></div>
+            </div>
+          </div>
+        </header>
+        <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <div className="animate-pulse space-y-4">
+            <div className="h-12 bg-gray-200 rounded w-48"></div>
+            <div className="h-32 bg-gray-200 rounded"></div>
+            <div className="h-32 bg-gray-200 rounded"></div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white shadow">
+          <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <Link to="/dashboard" className="text-blue-600 hover:text-blue-700 mb-2 inline-block">
+              ← Back
+            </Link>
+            <h1 className="text-2xl font-bold text-gray-900">Gift Planning</h1>
+          </div>
+        </header>
+        <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <p className="text-red-600 text-lg mb-4">{error}</p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={loadData}
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium"
+              >
+                Retry
+              </button>
+              <Link
+                to="/dashboard"
+                className="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 font-medium"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   const sortedGifts = [...gifts].sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0));
@@ -165,8 +238,18 @@ export default function BirthdayPage() {
             ← Back
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">
-            Gift Planning{birthday?.friendName ? ` for ${birthday.friendName}` : ''}
+            {birthday?.friendName
+              ? `${birthday.friendName}'s Birthday`
+              : 'Gift Planning'}
+            {birthday?.date && (
+              <span className="text-lg font-normal text-gray-500 ml-2">
+                — {formatBirthdayDate(birthday.date)}
+              </span>
+            )}
           </h1>
+          {birthday?.notes && (
+            <p className="text-gray-500 mt-1">{birthday.notes}</p>
+          )}
         </div>
       </header>
 
