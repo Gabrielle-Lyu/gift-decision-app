@@ -1,0 +1,295 @@
+
+> gift-decision-app-backend@1.0.0 test
+> jest --coverage --verbose
+
+FAIL src/__tests__/auth.controller.test.ts
+  ● Test suite failed to run
+
+    [96msrc/__tests__/auth.controller.test.ts[0m:[93m291[0m:[93m19[0m - [91merror[0m[90m TS2339: [0mProperty 'userId' does not exist on type 'Partial<Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>>'.
+
+    [7m291[0m       mockRequest.userId = 'user-123';
+    [7m   [0m [91m                  ~~~~~~[0m
+    [96msrc/__tests__/auth.controller.test.ts[0m:[93m313[0m:[93m19[0m - [91merror[0m[90m TS2339: [0mProperty 'userId' does not exist on type 'Partial<Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>>'.
+
+    [7m313[0m       mockRequest.userId = undefined;
+    [7m   [0m [91m                  ~~~~~~[0m
+    [96msrc/__tests__/auth.controller.test.ts[0m:[93m325[0m:[93m19[0m - [91merror[0m[90m TS2339: [0mProperty 'userId' does not exist on type 'Partial<Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>>'.
+
+    [7m325[0m       mockRequest.userId = 'non-existent-user';
+    [7m   [0m [91m                  ~~~~~~[0m
+
+  console.error
+    Create group error: Error: Database error
+        at Object.<anonymous> (/home/ubuntu/projects/gift-decision-app/backend/src/__tests__/group.controller.test.ts:565:9)
+        at Promise.finally.completed (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1557:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1497:10)
+        at _callCircusTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1007:40)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5)
+        at _runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:947:3)
+        at /home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:849:7
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:862:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at run (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:761:3)
+        at runAndTransformResultsToJestFormat (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1918:21)
+        at jestAdapter (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/runner.js:101:19)
+        at runTestInternal (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:275:16)
+        at runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:343:7)
+        at Object.worker (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:497:12)
+
+      43 |       return res.status(400).json({ error: 'Validation error', details: error.errors });
+      44 |     }
+    > 45 |     console.error('Create group error:', error);
+         |             ^
+      46 |     res.status(500).json({ error: 'Failed to create group' });
+      47 |   }
+      48 | };
+
+      at error (src/controllers/group.controller.ts:45:13)
+      at Object.<anonymous> (src/__tests__/group.controller.test.ts:568:7)
+
+  console.error
+    Join group error: Error: Database error
+        at Object.<anonymous> (/home/ubuntu/projects/gift-decision-app/backend/src/__tests__/group.controller.test.ts:580:9)
+        at Promise.finally.completed (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1557:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1497:10)
+        at _callCircusTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1007:40)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5)
+        at _runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:947:3)
+        at /home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:849:7
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:862:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at run (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:761:3)
+        at runAndTransformResultsToJestFormat (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1918:21)
+        at jestAdapter (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/runner.js:101:19)
+        at runTestInternal (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:275:16)
+        at runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:343:7)
+        at Object.worker (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:497:12)
+
+      201 |     res.status(201).json({ group: membership.group });
+      202 |   } catch (error) {
+    > 203 |     console.error('Join group error:', error);
+          |             ^
+      204 |     res.status(500).json({ error: 'Failed to join group' });
+      205 |   }
+      206 | };
+
+      at error (src/controllers/group.controller.ts:203:13)
+      at Object.<anonymous> (src/__tests__/group.controller.test.ts:583:7)
+
+PASS src/__tests__/group.controller.test.ts
+  Group Controller
+    createGroup
+      ✓ should successfully create a group (8 ms)
+      ✓ should return 401 if user is not authenticated (1 ms)
+      ✓ should return 400 for empty group name (2 ms)
+      ✓ should create group without description (1 ms)
+    getUserGroups
+      ✓ should return all groups for a user (1 ms)
+      ✓ should return empty array if user has no groups (1 ms)
+      ✓ should return 401 if user is not authenticated (1 ms)
+    getGroup
+      ✓ should return group details for a member (1 ms)
+      ✓ should return 403 if user is not a member (1 ms)
+      ✓ should return 404 if group not found (1 ms)
+    joinGroup
+      ✓ should successfully join a group with valid invite code (1 ms)
+      ✓ should return 400 if invite code is missing (1 ms)
+      ✓ should return 404 for invalid invite code
+      ✓ should return 400 if already a member (1 ms)
+    updateGroup
+      ✓ should allow admin to update group (1 ms)
+      ✓ should return 403 if user is not an admin (1 ms)
+      ✓ should return 403 if user is not a member
+    leaveGroup
+      ✓ should allow member to leave group
+      ✓ should allow admin to leave if not the last admin
+      ✓ should return 400 if last admin tries to leave
+      ✓ should return 404 if user is not a member
+    Edge Cases
+      ✓ should handle database errors gracefully during group creation (38 ms)
+      ✓ should handle database errors gracefully during join (2 ms)
+
+  console.error
+    Add birthday error: Error: Database error
+        at Object.<anonymous> (/home/ubuntu/projects/gift-decision-app/backend/src/__tests__/birthday.controller.test.ts:487:9)
+        at Promise.finally.completed (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1557:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1497:10)
+        at _callCircusTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1007:40)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5)
+        at _runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:947:3)
+        at /home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:849:7
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:862:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at run (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:761:3)
+        at runAndTransformResultsToJestFormat (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1918:21)
+        at jestAdapter (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/runner.js:101:19)
+        at runTestInternal (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:275:16)
+        at runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:343:7)
+        at Object.worker (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:497:12)
+
+      43 |       return res.status(400).json({ error: 'Validation error', details: error.errors });
+      44 |     }
+    > 45 |     console.error('Add birthday error:', error);
+         |             ^
+      46 |     res.status(500).json({ error: 'Failed to add birthday' });
+      47 |   }
+      48 | };
+
+      at error (src/controllers/birthday.controller.ts:45:13)
+      at Object.<anonymous> (src/__tests__/birthday.controller.test.ts:490:7)
+
+PASS src/__tests__/birthday.controller.test.ts
+  Birthday Controller
+    addBirthday
+      ✓ should successfully add a birthday (9 ms)
+      ✓ should return 401 if user is not authenticated (1 ms)
+      ✓ should return 403 if user is not a group member (2 ms)
+      ✓ should return 400 for invalid date format (2 ms)
+      ✓ should return 400 for empty friendName (1 ms)
+    getGroupBirthdays
+      ✓ should return all birthdays for a group (1 ms)
+      ✓ should return 403 if user is not a group member
+    getBirthday
+      ✓ should return a specific birthday (1 ms)
+      ✓ should return 404 if birthday not found (1 ms)
+      ✓ should return 403 if user is not a group member (1 ms)
+    updateBirthday
+      ✓ should successfully update a birthday (1 ms)
+      ✓ should return 404 if birthday not found (1 ms)
+      ✓ should return 403 if user is not a group member (1 ms)
+    deleteBirthday
+      ✓ should successfully delete a birthday as admin
+      ✓ should return 403 if user is not an admin (4 ms)
+    getCalendar
+      ✓ should return formatted calendar data (1 ms)
+      ✓ should return 403 if user is not a group member (1 ms)
+    Edge Cases
+      ✓ should handle database errors gracefully (39 ms)
+
+  console.error
+    Create split error: Error: Database error
+        at Object.<anonymous> (/home/ubuntu/projects/gift-decision-app/backend/src/__tests__/split.controller.test.ts:825:9)
+        at Promise.finally.completed (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1557:28)
+        at new Promise (<anonymous>)
+        at callAsyncCircusFn (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1497:10)
+        at _callCircusTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1007:40)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5)
+        at _runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:947:3)
+        at /home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:849:7
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:862:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at _runTestsForDescribeBlock (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:857:11)
+        at run (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:761:3)
+        at runAndTransformResultsToJestFormat (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/jestAdapterInit.js:1918:21)
+        at jestAdapter (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-circus/build/runner.js:101:19)
+        at runTestInternal (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:275:16)
+        at runTest (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:343:7)
+        at Object.worker (/home/ubuntu/projects/gift-decision-app/backend/node_modules/jest-runner/build/testWorker.js:497:12)
+
+      89 |       return res.status(400).json({ error: 'Validation error', details: error.errors });
+      90 |     }
+    > 91 |     console.error('Create split error:', error);
+         |             ^
+      92 |     res.status(500).json({ error: 'Failed to create split' });
+      93 |   }
+      94 | };
+
+      at error (src/controllers/split.controller.ts:91:13)
+      at Object.<anonymous> (src/__tests__/split.controller.test.ts:828:7)
+
+PASS src/__tests__/split.controller.test.ts
+  Split Controller
+    createSplit
+      ✓ should successfully create a split (12 ms)
+      ✓ should return 401 if user is not authenticated (1 ms)
+      ✓ should return 404 if gift not found (1 ms)
+      ✓ should return 400 if split already exists (1 ms)
+      ✓ should return 403 if user is not a group member (1 ms)
+      ✓ should return 400 if some participants are not group members (1 ms)
+      ✓ should return 400 for invalid split data (1 ms)
+      ✓ should correctly calculate split for 3 participants (1 ms)
+    getSplit
+      ✓ should return split details with summary (1 ms)
+      ✓ should return 404 if split not found
+      ✓ should return 403 if user is not a group member
+    updatePaymentStatus
+      ✓ should allow user to mark their own payment as paid (1 ms)
+      ✓ should allow admin to update any payment
+      ✓ should return 403 if non-admin tries to update another user payment (1 ms)
+      ✓ should return 400 if isPaid field is missing
+      ✓ should return 404 if payment not found for user (1 ms)
+      ✓ should set paidAt to null when marking as unpaid (1 ms)
+    getGroupSplitHistory
+      ✓ should return all splits for a group (1 ms)
+      ✓ should return 403 if user is not a group member
+    Edge Cases
+      ✓ should handle database errors gracefully (36 ms)
+
+PASS src/__tests__/gift.controller.test.ts
+  Gift Controller
+    generateGiftSuggestions
+      ✓ should successfully generate AI gift suggestions (8 ms)
+      ✓ should return 401 if user is not authenticated (1 ms)
+      ✓ should return 404 if birthday not found (1 ms)
+      ✓ should return 403 if user is not a group member (2 ms)
+      ✓ should return 400 for invalid questionnaire data (1 ms)
+    addCustomGift
+      ✓ should successfully add a custom gift (1 ms)
+      ✓ should return 400 for empty title (1 ms)
+      ✓ should return 400 for negative price (1 ms)
+    getBirthdayGifts
+      ✓ should return all gifts for a birthday with vote counts (1 ms)
+      ✓ should return 404 if birthday not found (1 ms)
+    voteForGift
+      ✓ should successfully vote for a gift (5 ms)
+      ✓ should return 400 if already voted (1 ms)
+      ✓ should return 400 if voting is closed (1 ms)
+      ✓ should return 404 if gift not found
+    removeVote
+      ✓ should successfully remove a vote
+      ✓ should return 400 if voting is closed (1 ms)
+      ✓ should return 404 if vote not found (1 ms)
+    getVotingResults
+      ✓ should return gifts sorted by vote count (1 ms)
+    updateGift
+      ✓ should allow admin to update gift (1 ms)
+      ✓ should allow creator to update their own gift (1 ms)
+      ✓ should return 403 if user is not admin or creator
+    deleteGift
+      ✓ should allow admin to delete gift
+      ✓ should return 403 if user is not admin or creator (1 ms)
+
+-------------------------|---------|----------|---------|---------|----------------------------------------------------------------------------------------------------------
+File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                                        
+-------------------------|---------|----------|---------|---------|----------------------------------------------------------------------------------------------------------
+All files                |   60.95 |    61.06 |   78.43 |   61.05 |                                                                                                          
+ config                  |       0 |        0 |     100 |       0 |                                                                                                          
+  prisma.ts              |       0 |        0 |     100 |       0 | 1-7                                                                                                      
+ controllers             |   72.47 |    67.11 |   88.88 |   73.86 |                                                                                                          
+  auth.controller.ts     |       0 |        0 |       0 |       0 | 2-134                                                                                                    
+  birthday.controller.ts |   84.15 |     82.5 |     100 |    87.5 | 83-84,115-116,159-160,177,197-198,236-237                                                                
+  gift.controller.ts     |   80.11 |    69.73 |     100 |   82.46 | 75-76,94,105,129-130,158,198-199,234,262-263,280,307-308,325,336,366-367,388,399,420-421,441,452,466-467 
+  group.controller.ts    |    87.5 |    88.23 |     100 |   90.36 | 82-83,145-146,243-244,282-283                                                                            
+  split.controller.ts    |   72.95 |    61.11 |   86.66 |   73.39 | 155-156,186,197,227-228,233-309,369-370                                                                  
+ middleware              |       0 |        0 |       0 |       0 |                                                                                                          
+  auth.middleware.ts     |       0 |        0 |       0 |       0 | 2-26                                                                                                     
+ routes                  |       0 |      100 |     100 |       0 |                                                                                                          
+  auth.routes.ts         |       0 |      100 |     100 |       0 | 1-11                                                                                                     
+  birthday.routes.ts     |       0 |      100 |     100 |       0 | 1-24                                                                                                     
+  gift.routes.ts         |       0 |      100 |     100 |       0 | 1-28                                                                                                     
+  group.routes.ts        |       0 |      100 |     100 |       0 | 1-24                                                                                                     
+  split.routes.ts        |       0 |      100 |     100 |       0 | 1-22                                                                                                     
+ services                |       0 |        0 |       0 |       0 |                                                                                                          
+  ai.service.ts          |       0 |        0 |       0 |       0 | 1-173                                                                                                    
+-------------------------|---------|----------|---------|---------|----------------------------------------------------------------------------------------------------------
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       84 passed, 84 total
+Snapshots:   0 total
+Time:        7.325 s
+Ran all test suites.
