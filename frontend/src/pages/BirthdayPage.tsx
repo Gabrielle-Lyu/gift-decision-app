@@ -11,6 +11,8 @@ export default function BirthdayPage() {
   const [gifts, setGifts] = useState<Gift[]>([]);
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState<string | null>(null);
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
   const [showCustomGiftModal, setShowCustomGiftModal] = useState(false);
   const [showSplitModal, setShowSplitModal] = useState(false);
@@ -55,8 +57,17 @@ export default function BirthdayPage() {
       setGifts(giftsRes.data.gifts);
 
       if (birthdayData.groupId) {
-        const groupRes = await groupApi.getById(birthdayData.groupId);
-        setMembers(groupRes.data.group.members);
+        setMembersLoading(true);
+        setMembersError(null);
+        try {
+          const groupRes = await groupApi.getById(birthdayData.groupId);
+          setMembers(groupRes.data.group.members);
+        } catch (groupError) {
+          console.error('Failed to load group members:', groupError);
+          setMembersError('Failed to load group members. Split cost feature may not work correctly.');
+        } finally {
+          setMembersLoading(false);
+        }
       }
     } catch (error) {
       console.error('Failed to load data:', error);
@@ -125,7 +136,9 @@ export default function BirthdayPage() {
   const openSplitModal = (gift: Gift) => {
     setSelectedGift(gift);
     setSplitAmount(gift.price || 0);
-    setSelectedParticipants([]);
+    const currentUserId = user?.id;
+    const isCurrentUserMember = currentUserId && members.some(m => m.user.id === currentUserId);
+    setSelectedParticipants(isCurrentUserMember ? [currentUserId] : []);
     setShowSplitModal(true);
   };
 
@@ -445,42 +458,52 @@ export default function BirthdayPage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-2">
-                  Select participants (including yourself)
+                  Select participants ({selectedParticipants.length} of {members.length} selected)
                 </p>
                 <div className="border rounded-lg p-2 max-h-48 overflow-y-auto">
-                  {members.length > 0 ? (
+                  {membersLoading ? (
+                    <p className="text-sm text-gray-500 p-2">Loading group members...</p>
+                  ) : membersError ? (
+                    <p className="text-sm text-red-500 p-2">{membersError}</p>
+                  ) : members.length > 0 ? (
                     members.map((member) => (
-                      <label key={member.id} className="flex items-center gap-2 p-2 hover:bg-gray-50 cursor-pointer">
+                      <label key={member.id} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
                         <input
                           type="checkbox"
                           checked={selectedParticipants.includes(member.user.id)}
                           onChange={() => toggleParticipant(member.user.id)}
+                          className="h-4 w-4 text-green-600 rounded"
                         />
-                        <span>
+                        <span className="flex-1">
                           {member.user.name}
                           {member.user.id === user?.id ? ' (You)' : ''}
                         </span>
+                        {selectedParticipants.includes(member.user.id) && selectedParticipants.length > 0 && splitAmount > 0 && (
+                          <span className="text-sm text-green-600 font-medium">
+                            ${(splitAmount / selectedParticipants.length).toFixed(2)}
+                          </span>
+                        )}
                       </label>
                     ))
                   ) : (
-                    <p className="text-sm text-gray-500 p-2">No group members found.</p>
+                    <p className="text-sm text-gray-500 p-2">No group members found. Make sure this birthday belongs to a group.</p>
                   )}
                 </div>
               </div>
-              {selectedParticipants.length > 0 && (
+              {selectedParticipants.length > 0 && splitAmount > 0 && (
                 <div className="bg-blue-50 p-3 rounded">
                   <p className="text-sm font-medium text-blue-900">
-                    Each person pays: ${(splitAmount / selectedParticipants.length).toFixed(2)}
+                    Splitting ${splitAmount.toFixed(2)} between {selectedParticipants.length} {selectedParticipants.length === 1 ? 'person' : 'people'}: <span className="text-lg">${(splitAmount / selectedParticipants.length).toFixed(2)}</span> each
                   </p>
                 </div>
               )}
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  disabled={selectedParticipants.length === 0}
-                  className="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 disabled:bg-gray-400"
+                  disabled={selectedParticipants.length === 0 || splitAmount <= 0}
+                  className="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
-                  Create Split
+                  {selectedParticipants.length === 0 ? 'Select participants' : 'Create Split'}
                 </button>
                 <button
                   type="button"
