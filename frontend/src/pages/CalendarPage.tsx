@@ -3,10 +3,30 @@ import { Link, useParams } from 'react-router-dom';
 import { birthdayApi } from '../services/api';
 import type { CalendarEvent } from '../types';
 
+function SkeletonMonthBlock() {
+  return (
+    <div className="bg-white rounded-lg shadow p-6 animate-pulse">
+      <div className="h-6 bg-gray-200 rounded w-40 mb-4"></div>
+      <div className="space-y-3">
+        {[1, 2].map(i => (
+          <div key={i} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="space-y-2 flex-1">
+              <div className="h-5 bg-gray-200 rounded w-32"></div>
+              <div className="h-4 bg-gray-200 rounded w-48"></div>
+            </div>
+            <div className="h-9 bg-gray-200 rounded w-24 ml-4"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function CalendarPage() {
   const { groupId } = useParams<{ groupId: string }>();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadCalendar();
@@ -14,11 +34,13 @@ export default function CalendarPage() {
 
   const loadCalendar = async () => {
     if (!groupId) return;
+    setLoading(true);
+    setError(null);
     try {
       const response = await birthdayApi.getCalendar(groupId);
       setEvents(response.data.calendar);
-    } catch (error) {
-      console.error('Failed to load calendar:', error);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to load calendar. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -46,7 +68,6 @@ export default function CalendarPage() {
     return eventDate >= now && eventDate <= thirtyDays;
   };
 
-  // Group events by month
   const eventsByMonth = events.reduce((acc, event) => {
     const monthYear = getMonthYear(event.date);
     if (!acc[monthYear]) {
@@ -55,10 +76,6 @@ export default function CalendarPage() {
     acc[monthYear].push(event);
     return acc;
   }, {} as Record<string, CalendarEvent[]>);
-
-  if (loading) {
-    return <div className="min-h-screen bg-gray-50 flex items-center justify-center">Loading...</div>;
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -74,9 +91,42 @@ export default function CalendarPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        {events.length === 0 ? (
+        {loading ? (
+          <div className="space-y-8">
+            <SkeletonMonthBlock />
+            <SkeletonMonthBlock />
+          </div>
+        ) : error ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <p className="text-gray-600">No birthdays in calendar yet</p>
+            <div className="text-red-500 text-4xl mb-4">⚠️</div>
+            <p className="text-red-600 text-lg mb-2">{error}</p>
+            <p className="text-gray-500 mb-6">Something went wrong while loading the calendar.</p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={loadCalendar}
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium"
+              >
+                Try Again
+              </button>
+              <Link
+                to={`/group/${groupId}`}
+                className="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 font-medium"
+              >
+                Back to Group
+              </Link>
+            </div>
+          </div>
+        ) : events.length === 0 ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <div className="text-5xl mb-4">📅</div>
+            <p className="text-gray-800 font-medium text-lg mb-2">No birthdays in calendar yet</p>
+            <p className="text-gray-500 mb-6">Add birthdays to your group to see them here.</p>
+            <Link
+              to={`/group/${groupId}`}
+              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium inline-block"
+            >
+              Go to Group
+            </Link>
           </div>
         ) : (
           <div className="space-y-8">
